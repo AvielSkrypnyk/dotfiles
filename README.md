@@ -284,6 +284,36 @@ irm https://raw.githubusercontent.com/AvielSkrypnyk/dotfiles/main/bootstrap/inst
 
 ---
 
+## Updating
+
+When you open zsh or PowerShell, fastfetch runs and then dots checks GitHub for
+a newer version. If there is one, you'll see:
+
+```text
+Aviel's Dots update available: v2.2.0 -> v2.3.0
+Do you want to update now? [Y/n]
+```
+
+Press Enter or type `y` to update, or type `n` to skip this session. There's
+no prompt when you're offline or already up to date. You can also update any time:
+
+```sh
+dots-update
+```
+
+The updater downloads the latest `main`, relinks all configs and keeps your
+Starship style. It won't update a `~/dotfiles` with local changes or one that's
+not on `main`, so your own work is never touched.
+
+If PowerShell was installed after your dotfiles, or you have an older install,
+run this once from `pwsh`, then open a new session:
+
+```powershell
+& (Join-Path $HOME 'dotfiles\common\scripts\dots-update\dots-update.ps1') -InstallProfile
+```
+
+---
+
 ## What Gets Installed
 
 ### Shell
@@ -301,6 +331,7 @@ irm https://raw.githubusercontent.com/AvielSkrypnyk/dotfiles/main/bootstrap/inst
 - wget
 - stow
 - fastfetch
+- figlet (big text for the script banners; on Windows it comes from Scoop)
 - btop
 - htop
 
@@ -330,6 +361,7 @@ See the [full Starship guide](docs/starship.md) for details.
 - Windows Terminal
 - komorebi
 - whkd
+- Scoop
 
 ## Git Configuration
 

@@ -14,29 +14,55 @@ COLOR_RESET='\033[0m'
 
 AUTHOR_NAME="Aviel Skrypnyk"
 
+# Big banner: the title in big letters, a subtitle and "by ...".
+#   show_banner "Aviel's Dots" "Linux dotfiles bootstrap"
+#
+# The title is piped into figlet. On a clean computer figlet is not
+# installed yet (the installer adds it), so then:
+#   - "Aviel's Dots" uses the built-in logo below
+#   - any other title is shown as plain text
 show_banner() {
-  local subtitle="$1"
+  local title="$1"
+  local subtitle="$2"
+  local by="by $AUTHOR_NAME"
+  local art width divider
 
   clear
   echo
 
-  # ASCII logo, inline so it always shows (even when helpers are fetched over
-  # the network). printf reuses the format for each line arg; %s keeps the
-  # backslashes literal. Avoids a heredoc, which doesn't survive eval.
-  printf "${COLOR_PEACH}%s${COLOR_RESET}\n" \
-    '    _        _      _ _       ____        _       ' \
-    '   / \__   _(_) ___| ( )___  |  _ \  ___ | |_ ___ ' \
-    '  / _ \ \ / / |/ _ \ |// __| | | | |/ _ \| __/ __|' \
-    ' / ___ \ V /| |  __/ | \__ \ | |_| | (_) | |_\__ \' \
-    '/_/   \_\_/ |_|\___|_| |___/ |____/ \___/ \__|___/'
+  # Turn the title into big letters
+  if command -v figlet >/dev/null 2>&1; then
+    art="$(echo "$title" | figlet)"
+  elif [ "$title" = "Aviel's Dots" ]; then
+    # Built-in logo, inline so it always shows (even when helpers are fetched
+    # over the network). Avoids a heredoc, which doesn't survive eval.
+    art="$(printf '%s\n' \
+      '    _        _      _ _       ____        _       ' \
+      '   / \__   _(_) ___| ( )___  |  _ \  ___ | |_ ___ ' \
+      '  / _ \ \ / / |/ _ \ |// __| | | | |/ _ \| __/ __|' \
+      ' / ___ \ V /| |  __/ | \__ \ | |_| | (_) | |_\__ \' \
+      '/_/   \_\_/ |_|\___|_| |___/ |____/ \___/ \__|___/')"
+  else
+    art="$title"
+  fi
 
+  # Find the widest line, so the subtitle and divider line up under the title.
+  # Never go below 50 so short titles still get a full-width banner.
+  width="$(echo "$art" | awk '{ if (length > max) max = length } END { print max }')"
+  if [ "$width" -lt 50 ]; then
+    width=50
+  fi
+
+  # A line of dashes as wide as the title
+  divider="$(printf '%*s' "$width" '' | tr ' ' '-')"
+
+  printf "${COLOR_PEACH}%s${COLOR_RESET}\n" "$art"
   echo
-  # Center the two lines under the 50-wide logo
-  local by="by $AUTHOR_NAME"
-  printf "${COLOR_BLUE}%*s%s${COLOR_RESET}\n" "$(((50 - ${#subtitle}) / 2))" "" "$subtitle"
-  printf "${COLOR_TEXT}%*s%s${COLOR_RESET}\n" "$(((50 - ${#by}) / 2))" "" "$by"
+  # Center the two lines under the title
+  printf "${COLOR_BLUE}%*s%s${COLOR_RESET}\n" "$(((width - ${#subtitle}) / 2))" "" "$subtitle"
+  printf "${COLOR_TEXT}%*s%s${COLOR_RESET}\n" "$(((width - ${#by}) / 2))" "" "$by"
   echo
-  printf "${COLOR_PEACH}--------------------------------------------------${COLOR_RESET}\n"
+  printf "${COLOR_PEACH}%s${COLOR_RESET}\n" "$divider"
   echo
 }
 

@@ -20,7 +20,7 @@ else
   eval "$(curl -fsSL https://raw.githubusercontent.com/AvielSkrypnyk/dotfiles/main/bootstrap/lib/helpers.sh)"
 fi
 
-show_banner "Linux dotfiles bootstrap"
+show_banner "Aviel's Dots" "Linux dotfiles bootstrap"
 
 show_loading "Installing packages..."
 
@@ -40,6 +40,7 @@ if command -v apt >/dev/null 2>&1; then
     cava \
     neofetch \
     fastfetch \
+    figlet \
     unzip
 
 elif command -v dnf >/dev/null 2>&1; then
@@ -56,6 +57,7 @@ elif command -v dnf >/dev/null 2>&1; then
     cava \
     neofetch \
     fastfetch \
+    figlet \
     unzip
 
 elif command -v pacman >/dev/null 2>&1; then
@@ -72,6 +74,7 @@ elif command -v pacman >/dev/null 2>&1; then
     cava \
     neofetch \
     fastfetch \
+    figlet \
     unzip
 
 else
@@ -207,6 +210,11 @@ done
 stow common
 stow unix
 stow linux
+
+# PowerShell is optional on Linux. If it is installed, add dots-update to its profile too.
+if command -v pwsh >/dev/null 2>&1; then
+  pwsh -NoProfile -File "$DOTFILES/common/scripts/dots-update/dots-update.ps1" -InstallProfile
+fi
 
 # ------------------------------------
 # Default Shell

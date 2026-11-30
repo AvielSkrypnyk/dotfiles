@@ -18,7 +18,7 @@ else {
     )
 }
 
-Show-Banner "Windows dotfiles bootstrap"
+Show-Banner "Aviel's Dots" "Windows dotfiles bootstrap"
 
 Show-Loading "Installing packages..."
 
@@ -45,6 +45,58 @@ foreach ($Package in $Packages) {
             --accept-package-agreements `
             --accept-source-agreements
     } -ArgumentList $Package
+}
+
+# ------------------------------------
+# figlet (big letters for the banners)
+# ------------------------------------
+
+# winget has no figlet package, so we install it with Scoop.
+# Until figlet is installed, the banner uses the built-in logo.
+
+# Reload PATH so programs installed above (and Scoop below) can be found
+function Update-SessionPath {
+    $MachinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
+    $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    $env:Path = "$MachinePath;$UserPath"
+}
+
+# Step 1: install Scoop if it is missing
+if (!(Get-Command scoop -ErrorAction SilentlyContinue)) {
+
+    # Scoop needs an execution policy that allows scripts
+    $AllowedPolicies = @("Unrestricted", "RemoteSigned", "Bypass")
+    if ((Get-ExecutionPolicy).ToString() -notin $AllowedPolicies) {
+        Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+    }
+
+    # The Scoop installer refuses to run as admin unless we pass -RunAsAdmin
+    $Identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $IsAdmin = ([Security.Principal.WindowsPrincipal]$Identity).IsInRole(
+        [Security.Principal.WindowsBuiltInRole]::Administrator
+    )
+
+    Invoke-WithSpinner "Installing Scoop" {
+        param($AsAdmin)
+        $ScoopInstaller = [scriptblock]::Create((Invoke-RestMethod "https://get.scoop.sh"))
+        if ($AsAdmin) {
+            & $ScoopInstaller -RunAsAdmin
+        }
+        else {
+            & $ScoopInstaller
+        }
+    } -ArgumentList $IsAdmin
+
+    Update-SessionPath
+}
+
+# Step 2: install figlet with Scoop
+if (Get-Command scoop -ErrorAction SilentlyContinue) {
+    Invoke-WithSpinner "Installing figlet" {
+        scoop install figlet
+    }
+
+    Update-SessionPath
 }
 
 # ------------------------------------
@@ -213,6 +265,16 @@ if ($ProfileContent -notmatch "Get-Command fastfetch") {
     Add-Content `
         -Path $PROFILE `
         -Value "`nif (Get-Command fastfetch -ErrorAction SilentlyContinue) {`n    fastfetch`n}`n"
+}
+
+# Add the dots-update command and the "ask to update" check (after fastfetch)
+$DotsUpdatePath = Join-Path $Dotfiles "common\scripts\dots-update\dots-update.ps1"
+& $DotsUpdatePath -InstallProfile
+
+# This installer may run in Windows PowerShell 5, which has its own profile.
+# Also add dots-update to the pwsh (PowerShell 7) profile.
+if ($PSVersionTable.PSEdition -eq "Desktop" -and (Get-Command pwsh -ErrorAction SilentlyContinue)) {
+    pwsh -NoProfile -File $DotsUpdatePath -InstallProfile
 }
 
 # ------------------------------------

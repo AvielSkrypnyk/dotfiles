@@ -72,6 +72,9 @@ command -v starship >/dev/null &&
 
 if [[ $- == *i* ]]; then
   command -v fastfetch >/dev/null && fastfetch
+
+  # Check for a new version of the dots and ask to update
+  command -v dots-update >/dev/null && dots-update --ask
 fi
 
 # -----------------------------

@@ -20,7 +20,7 @@ else
   eval "$(curl -fsSL https://raw.githubusercontent.com/AvielSkrypnyk/dotfiles/main/bootstrap/lib/helpers.sh)"
 fi
 
-show_banner "macOS dotfiles bootstrap"
+show_banner "Aviel's Dots" "macOS dotfiles bootstrap"
 
 show_loading "Installing packages..."
 
@@ -52,6 +52,7 @@ brew install \
   cava \
   neofetch \
   fastfetch \
+  figlet \
   yabai \
   skhd
 
@@ -159,6 +160,11 @@ done
 stow common
 stow unix
 stow macos
+
+# PowerShell is optional on macOS. If it is installed, add dots-update to its profile too.
+if command -v pwsh >/dev/null 2>&1; then
+  pwsh -NoProfile -File "$DOTFILES/common/scripts/dots-update/dots-update.ps1" -InstallProfile
+fi
 
 # ------------------------------------
 # Start Services
