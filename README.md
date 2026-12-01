@@ -289,6 +289,33 @@ irm https://raw.githubusercontent.com/AvielSkrypnyk/dotfiles/main/bootstrap/inst
 
 ---
 
+## Updating
+
+When you open zsh or PowerShell, fastfetch runs and then dots checks GitHub for
+a newer version. If there is one, you'll see:
+
+```text
+Aviel's Dots update available: v2.2.0 -> v2.3.0
+Do you want to update now? [Y/n]
+```
+
+Press Enter or type `y` to update, or type `n` to skip this session. There's
+no prompt when you're offline or already up to date. You can also update any time:
+
+```sh
+dots-update
+```
+
+The updater offers to show changed filenames, lets you choose stash, discard
+tracked edits, or cancel, then shows release notes and asks for final
+confirmation. Stashes are never restored automatically. Updates require a
+Git checkout; ZIP downloads cannot update.
+
+See the [dots-update guide](common/scripts/dots-update/README.md) for stash
+recovery, the update flowchart, safety checks and PowerShell startup setup.
+
+---
+
 ## What Gets Installed
 
 ### Shell
@@ -306,6 +333,8 @@ irm https://raw.githubusercontent.com/AvielSkrypnyk/dotfiles/main/bootstrap/inst
 - wget
 - stow
 - fastfetch
+- figlet (big text for the script banners; on Windows it comes from Scoop)
+- bat
 - btop
 - htop
 
@@ -335,6 +364,10 @@ See the [full Starship guide](docs/starship.md) for details.
 - Windows Terminal
 - komorebi
 - whkd
+- Scoop
+
+Winget installs most packages; Scoop installs `btop` and `figlet`.
+Edit `$WingetPackages` and `$ScoopPackages` in `bootstrap\install.ps1`.
 
 ## Git Configuration
 
@@ -384,6 +417,31 @@ Run:
 .\bootstrap\install.ps1
 ```
 
+### bat
+
+- Config: `common/.config/bat/config` (default: **Catppuccin Macchiato**)
+- Themes: `common/.config/bat/themes` — Latte, Frappe, Macchiato, Mocha
+  (from [Catppuccin for bat](https://github.com/catppuccin/bat))
+
+To switch theme, edit the `--theme` line in `config`.
+
+### btop
+
+The four Catppuccin themes live in `common/.config/btop/themes`.
+Pick one in btop's options menu.
+
+### Windows: apply bat and btop config
+
+```powershell
+.\windows\scripts\link-config.ps1
+```
+
+- Points bat at the repo config (restart your terminal afterwards).
+- Copies the btop themes into Scoop's btop folder. A different existing
+  theme with the same name is kept as a `.bak` file.
+
+Rerun it after changing a btop theme.
+
 ---
 
 ## PATH
@@ -403,6 +461,11 @@ $HOME/dotfiles/linux/bin
 ## Scripts
 
 Collection of small CLI utilities.
+
+### dotfiles-version
+
+- [dotfiles-version](common/scripts/check-version/check-version.sh) -
+  compares the local dotfiles version with the latest version on GitHub
 
 ### flac
 

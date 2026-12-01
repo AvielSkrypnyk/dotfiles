@@ -70,8 +70,15 @@ command -v starship >/dev/null &&
 # Startup
 # -----------------------------
 
+dots-update() {
+  bash "$HOME/dotfiles/common/scripts/dots-update/dots-update.sh" "$@"
+}
+
 if [[ $- == *i* ]]; then
   command -v fastfetch >/dev/null && fastfetch
+
+  # Check for a new version of the dots and ask to update
+  command -v dots-update >/dev/null && dots-update --ask
 fi
 
 # -----------------------------

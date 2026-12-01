@@ -14,68 +14,166 @@ COLOR_RESET='\033[0m'
 
 AUTHOR_NAME="Aviel Skrypnyk"
 
+# Is this command installed?  Usage:  if has_command bat; then ...
+has_command() {
+  local name="$1"
+
+  if command -v "$name" >/dev/null 2>&1; then
+    return 0
+  fi
+  return 1
+}
+
+# Print a character several times.  Example:  repeat_char "-" 5  ->  -----
+repeat_char() {
+  local char="$1"
+  local count="$2"
+  local result=""
+  local i
+
+  for ((i = 0; i < count; i++)); do
+    result="$result$char"
+  done
+  printf '%s' "$result"
+}
+
+# Print text centered inside a line of the given width.
+print_centered() {
+  local color="$1"
+  local text="$2"
+  local width="$3"
+  local spaces=$(((width - ${#text}) / 2))
+
+  printf "%s${color}%s${COLOR_RESET}\n" "$(repeat_char " " "$spaces")" "$text"
+}
+
+# Big banner: the title in big letters, a subtitle and "by ...".
+#   show_banner "Aviel's Dots" "Linux dotfiles bootstrap"
+#
+# The title is piped into figlet. On a clean computer figlet is not
+# installed yet (the installer adds it), so then:
+#   - "Aviel's Dots" uses the built-in logo below
+#   - any other title is shown as plain text
 show_banner() {
-  local subtitle="$1"
+  local title="$1"
+  local subtitle="$2"
+  local by="by $AUTHOR_NAME"
+  local art
 
   clear
   echo
 
-  # ASCII logo, inline so it always shows (even when helpers are fetched over
-  # the network). printf reuses the format for each line arg; %s keeps the
-  # backslashes literal. Avoids a heredoc, which doesn't survive eval.
-  printf "${COLOR_PEACH}%s${COLOR_RESET}\n" \
-    '    _        _      _ _       ____        _       ' \
-    '   / \__   _(_) ___| ( )___  |  _ \  ___ | |_ ___ ' \
-    '  / _ \ \ / / |/ _ \ |// __| | | | |/ _ \| __/ __|' \
-    ' / ___ \ V /| |  __/ | \__ \ | |_| | (_) | |_\__ \' \
-    '/_/   \_\_/ |_|\___|_| |___/ |____/ \___/ \__|___/'
+  # Turn the title into big letters
+  if has_command figlet; then
+    art="$(echo "$title" | figlet)"
+  elif [ "$title" = "Aviel's Dots" ]; then
+    # Built-in logo, inline so it always shows (even when helpers are fetched
+    # over the network). Avoids a heredoc, which doesn't survive eval.
+    art="$(printf '%s\n' \
+      '    _        _      _ _       ____        _       ' \
+      '   / \__   _(_) ___| ( )___  |  _ \  ___ | |_ ___ ' \
+      '  / _ \ \ / / |/ _ \ |// __| | | | |/ _ \| __/ __|' \
+      ' / ___ \ V /| |  __/ | \__ \ | |_| | (_) | |_\__ \' \
+      '/_/   \_\_/ |_|\___|_| |___/ |____/ \___/ \__|___/')"
+  else
+    art="$title"
+  fi
 
+  # Find the widest line, so the subtitle and divider line up under the title.
+  # Never go below 50 so short titles still get a full-width banner.
+  local width=50
+  local line
+  while IFS= read -r line; do
+    if [ "${#line}" -gt "$width" ]; then
+      width="${#line}"
+    fi
+  done <<<"$art"
+
+  printf "${COLOR_PEACH}%s${COLOR_RESET}\n" "$art"
   echo
-  # Center the two lines under the 50-wide logo
-  local by="by $AUTHOR_NAME"
-  printf "${COLOR_BLUE}%*s%s${COLOR_RESET}\n" "$(((50 - ${#subtitle}) / 2))" "" "$subtitle"
-  printf "${COLOR_TEXT}%*s%s${COLOR_RESET}\n" "$(((50 - ${#by}) / 2))" "" "$by"
+  print_centered "$COLOR_BLUE" "$subtitle" "$width"
+  print_centered "$COLOR_TEXT" "$by" "$width"
   echo
-  printf "${COLOR_PEACH}--------------------------------------------------${COLOR_RESET}\n"
+  printf "${COLOR_PEACH}%s${COLOR_RESET}\n" "$(repeat_char "-" "$width")"
   echo
 }
 
 show_loading() {
-  printf "${COLOR_PEACH}::${COLOR_RESET} %s\n" "$1"
+  local message="$1"
+
+  printf "${COLOR_PEACH}::${COLOR_RESET} %s\n" "$message"
+}
+
+# Rebuild bat's theme cache so it finds the Catppuccin themes.
+# Debian and Ubuntu call the command "batcat" instead of "bat".
+build_bat_cache() {
+  local bat_command="bat"
+  if has_command batcat; then
+    bat_command="batcat"
+  fi
+
+  show_loading "Building bat theme cache..."
+  "$bat_command" cache --build
 }
 
 # Run a command in the background with an animated spinner.
+#   run_with_spinner "Cloning dotfiles" git clone ...
+#
 # Only use for non-interactive steps: output is hidden, so it must
 # never wrap something that prompts (e.g. sudo).
+# If the command fails, its output is shown so you can see why.
 run_with_spinner() {
   local message="$1"
   shift
 
-  "$@" >/dev/null 2>&1 &
+  # Save the command's output in a temporary file
+  local output_file
+  output_file="$(mktemp)"
+
+  # Start the command in the background and remember its process id
+  "$@" >"$output_file" 2>&1 &
   local pid=$!
 
   local frames=('⠋' '⠙' '⠹' '⠸' '⠼' '⠴' '⠦' '⠧' '⠇' '⠏')
-  local n=${#frames[@]}
-  local i=0
+  local frame_number=0
 
-  # Redraw the same line each tick while the command runs
+  # Redraw the same line every 0.1 seconds while the command runs
   while kill -0 "$pid" 2>/dev/null; do
-    printf "\r${COLOR_PEACH}%s${COLOR_RESET} %s" "${frames[i]}" "$message"
-    i=$(((i + 1) % n))
+    printf "\r${COLOR_PEACH}%s${COLOR_RESET} %s" "${frames[$frame_number]}" "$message"
+
+    frame_number=$((frame_number + 1))
+    if [ "$frame_number" -ge "${#frames[@]}" ]; then
+      frame_number=0
+    fi
+
     sleep 0.1
   done
 
+  # Get the command's exit status (0 means success)
+  local status
   if wait "$pid"; then
+    status=0
+  else
+    status=$?
+  fi
+
+  if [ "$status" -eq 0 ]; then
     printf "\r${COLOR_GREEN}✓${COLOR_RESET} %s\n" "$message"
   else
     printf "\r${COLOR_PEACH}✗${COLOR_RESET} %s\n" "$message"
+    cat "$output_file" >&2
   fi
+
+  rm -f "$output_file"
+  return "$status"
 }
 
 show_done() {
+  local message="$1"
+
   echo
-  printf "${COLOR_PEACH}--------------------------------------------------${COLOR_RESET}\n"
+  printf "${COLOR_PEACH}%s${COLOR_RESET}\n" "$(repeat_char "-" 50)"
   echo
-  printf "${COLOR_GREEN}[DONE]${COLOR_RESET} %s\n" "$1"
+  printf "${COLOR_GREEN}[DONE]${COLOR_RESET} %s\n" "$message"
   echo
 }

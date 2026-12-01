@@ -18,16 +18,18 @@ else {
     )
 }
 
-Show-Banner "Windows dotfiles bootstrap"
+Show-Banner "Aviel's Dots" "Windows dotfiles bootstrap"
 
-Show-Loading "Installing packages..."
+# ------------------------------------
+# Package lists
+# ------------------------------------
 
-$Packages = @(
+$WingetPackages = @(
     "Git.Git",
     "Starship.Starship",
     "Fastfetch-cli.Fastfetch",
     "nepnep.neofetch-win",
-    "aristocratos.btop4win",
+    "sharkdp.bat",
     "karlstav.cava",
     "Neovim.Neovim",
     "LGUG2Z.komorebi",
@@ -36,29 +38,161 @@ $Packages = @(
     "Microsoft.PowerShell"
 )
 
-foreach ($Package in $Packages) {
-    Invoke-WithSpinner "Installing $Package" {
-        param($Id)
+# Use Scoop for btop and for tools not available in Winget.
+$ScoopPackages = @(
+    "btop",
+    "figlet"
+)
+
+# ------------------------------------
+# Package helpers
+# ------------------------------------
+
+# Pick up newly installed commands without restarting this PowerShell session.
+function Update-SessionPath {
+    $MachinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
+    $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
+    $env:Path = "$MachinePath;$UserPath"
+}
+
+# Scoop refuses to run as admin unless we pass -RunAsAdmin, so we check first.
+function Test-IsAdmin {
+    $Identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $Principal = New-Object Security.Principal.WindowsPrincipal $Identity
+    $AdminRole = [Security.Principal.WindowsBuiltInRole]::Administrator
+
+    if ($Principal.IsInRole($AdminRole)) {
+        return $true
+    }
+    return $false
+}
+
+function Install-ScoopIfMissing {
+    if (Test-Command "scoop") {
+        return
+    }
+
+    # Scoop needs an execution policy that allows scripts
+    $Policy = (Get-ExecutionPolicy).ToString()
+    $AllowedPolicies = @("Unrestricted", "RemoteSigned", "Bypass")
+    if ($AllowedPolicies -notcontains $Policy) {
+        Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+    }
+
+    Show-Loading "Installing Scoop"
+
+    # Download Scoop's installer and turn the text into a script we can run
+    $InstallerText = Invoke-RestMethod "https://get.scoop.sh" -ErrorAction Stop
+    $ScoopInstaller = [scriptblock]::Create($InstallerText)
+
+    if (Test-IsAdmin) {
+        & $ScoopInstaller -RunAsAdmin
+    }
+    else {
+        & $ScoopInstaller
+    }
+
+    Update-SessionPath
+
+    if (-not (Test-Command "scoop")) {
+        throw "Scoop installation failed."
+    }
+}
+
+function Install-ScoopPackageIfMissing {
+    param([string]$Name)
+
+    if (Get-ScoopPackagePath $Name) {
+        Write-Host "[OK] Scoop $Name already installed" -ForegroundColor Green
+        return
+    }
+
+    Show-Loading "Installing $Name with Scoop"
+    & scoop install $Name
+
+    if (-not (Get-ScoopPackagePath $Name)) {
+        throw "Scoop failed to install $Name."
+    }
+}
+
+function Install-WingetPackage {
+    param([string]$Id)
+
+    Invoke-WithSpinner "Installing $Id" {
+        param($PackageId)
         winget install `
-            --id $Id `
+            --id $PackageId `
             --silent `
             --accept-package-agreements `
             --accept-source-agreements
-    } -ArgumentList $Package
+    } -ArgumentList $Id
+}
+
+# bat and btop may already be installed another way (for example by Scoop).
+# Then we skip them so you don't end up with two copies.
+function Test-AlreadyInstalled {
+    param([string]$Package)
+
+    if ($Package -eq "sharkdp.bat") {
+        return (Test-Command "bat.exe")
+    }
+
+    if ($Package -eq "btop") {
+        if (Test-Command "btop.exe") {
+            return $true
+        }
+        if (Test-Command "btop4win.exe") {
+            return $true
+        }
+    }
+
+    return $false
 }
 
 # ------------------------------------
-# Clone dotfiles (always fresh)
+# Install packages
 # ------------------------------------
 
-# Remove any existing copy so every run starts from a clean clone
+Show-Loading "Installing packages..."
+
+Update-SessionPath
+foreach ($Package in $WingetPackages) {
+    if (Test-AlreadyInstalled $Package) {
+        Write-Host "[OK] $Package already available" -ForegroundColor Green
+        continue
+    }
+
+    Install-WingetPackage $Package
+}
+
+Update-SessionPath
+Install-ScoopIfMissing
+foreach ($Package in $ScoopPackages) {
+    if (Test-AlreadyInstalled $Package) {
+        Write-Host "[OK] $Package already available" -ForegroundColor Green
+        continue
+    }
+
+    Install-ScoopPackageIfMissing $Package
+}
+Update-SessionPath
+
+# ------------------------------------
+# Reuse or clone dotfiles
+# ------------------------------------
+
 if (Test-Path $Dotfiles) {
-    Show-Loading "Existing $Dotfiles found, removing for a fresh clone"
-    Set-Location $HOME
-    Remove-Item $Dotfiles -Recurse -Force
+    if (!(Test-Path (Join-Path $Dotfiles ".git"))) {
+        throw "$Dotfiles already exists but is not a Git checkout. Move it aside before installing."
+    }
+    Show-Loading "Using existing checkout at $Dotfiles"
 }
-
-git clone --depth 1 $Repo $Dotfiles
+else {
+    git clone --depth 1 $Repo $Dotfiles
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to clone dotfiles into $Dotfiles."
+    }
+}
 
 # ------------------------------------
 # Link helper
@@ -162,6 +296,15 @@ if (Test-Path $WindowsConfig) {
 }
 
 # ------------------------------------
+# Bat config and btop theme links
+# ------------------------------------
+
+& (Join-Path $Dotfiles "windows\scripts\link-config.ps1")
+if (!$?) {
+    throw "Failed to configure bat and btop."
+}
+
+# ------------------------------------
 # PowerShell Profile
 # ------------------------------------
 
@@ -220,6 +363,16 @@ if ($ProfileContent -notmatch "Get-Command fastfetch") {
     Add-Content `
         -Path $PROFILE `
         -Value "`nif (Get-Command fastfetch -ErrorAction SilentlyContinue) {`n    fastfetch`n}`n"
+}
+
+# Add the dots-update command and the "ask to update" check (after fastfetch)
+$DotsUpdatePath = Join-Path $Dotfiles "common\scripts\dots-update\dots-update.ps1"
+& $DotsUpdatePath -InstallProfile
+
+# This installer may run in Windows PowerShell 5, which has its own profile.
+# Also add dots-update to the pwsh (PowerShell 7) profile.
+if ($PSVersionTable.PSEdition -eq "Desktop" -and (Get-Command pwsh -ErrorAction SilentlyContinue)) {
+    pwsh -NoProfile -File $DotsUpdatePath -InstallProfile
 }
 
 # ------------------------------------
