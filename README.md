@@ -301,16 +301,13 @@ no prompt when you're offline or already up to date. You can also update any tim
 dots-update
 ```
 
-The updater downloads the latest `main`, relinks all configs and keeps your
-Starship style. It won't update a `~/dotfiles` with local changes or one that's
-not on `main`, so your own work is never touched.
+The updater offers to show changed filenames, lets you choose stash, discard
+tracked edits, or cancel, then shows release notes and asks for final
+confirmation. Stashes are never restored automatically. Updates require a
+Git checkout; ZIP downloads cannot update.
 
-If PowerShell was installed after your dotfiles, or you have an older install,
-run this once from `pwsh`, then open a new session:
-
-```powershell
-& (Join-Path $HOME 'dotfiles\common\scripts\dots-update\dots-update.ps1') -InstallProfile
-```
+See the [dots-update guide](common/scripts/dots-update/README.md) for stash
+recovery, the update flowchart, safety checks and PowerShell startup setup.
 
 ---
 
@@ -332,6 +329,7 @@ run this once from `pwsh`, then open a new session:
 - stow
 - fastfetch
 - figlet (big text for the script banners; on Windows it comes from Scoop)
+- bat
 - btop
 - htop
 
@@ -362,6 +360,9 @@ See the [full Starship guide](docs/starship.md) for details.
 - komorebi
 - whkd
 - Scoop
+
+Winget installs most packages; Scoop installs `btop` and `figlet`.
+Edit `$WingetPackages` and `$ScoopPackages` in `bootstrap\install.ps1`.
 
 ## Git Configuration
 
@@ -410,6 +411,31 @@ Run:
 ```powershell
 .\bootstrap\install.ps1
 ```
+
+### bat
+
+- Config: `common/.config/bat/config` (default: **Catppuccin Macchiato**)
+- Themes: `common/.config/bat/themes` — Latte, Frappe, Macchiato, Mocha
+  (from [Catppuccin for bat](https://github.com/catppuccin/bat))
+
+To switch theme, edit the `--theme` line in `config`.
+
+### btop
+
+The four Catppuccin themes live in `common/.config/btop/themes`.
+Pick one in btop's options menu.
+
+### Windows: apply bat and btop config
+
+```powershell
+.\windows\scripts\link-config.ps1
+```
+
+- Points bat at the repo config (restart your terminal afterwards).
+- Copies the btop themes into Scoop's btop folder. A different existing
+  theme with the same name is kept as a `.bak` file.
+
+Rerun it after changing a btop theme.
 
 ---
 

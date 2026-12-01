@@ -34,6 +34,7 @@ if command -v apt >/dev/null 2>&1; then
     wget \
     stow \
     zsh \
+    bat \
     btop \
     htop \
     kitty \
@@ -51,6 +52,7 @@ elif command -v dnf >/dev/null 2>&1; then
     wget \
     stow \
     zsh \
+    bat \
     btop \
     htop \
     kitty \
@@ -68,6 +70,7 @@ elif command -v pacman >/dev/null 2>&1; then
     wget \
     stow \
     zsh \
+    bat \
     btop \
     htop \
     kitty \
@@ -210,6 +213,8 @@ done
 stow common
 stow unix
 stow linux
+
+build_bat_cache
 
 # PowerShell is optional on Linux. If it is installed, add dots-update to its profile too.
 if command -v pwsh >/dev/null 2>&1; then

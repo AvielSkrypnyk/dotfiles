@@ -20,14 +20,16 @@ else {
 
 Show-Banner "Aviel's Dots" "Windows dotfiles bootstrap"
 
-Show-Loading "Installing packages..."
+# ------------------------------------
+# Package lists
+# ------------------------------------
 
-$Packages = @(
+$WingetPackages = @(
     "Git.Git",
     "Starship.Starship",
     "Fastfetch-cli.Fastfetch",
     "nepnep.neofetch-win",
-    "aristocratos.btop4win",
+    "sharkdp.bat",
     "karlstav.cava",
     "Neovim.Neovim",
     "LGUG2Z.komorebi",
@@ -36,81 +38,161 @@ $Packages = @(
     "Microsoft.PowerShell"
 )
 
-foreach ($Package in $Packages) {
-    Invoke-WithSpinner "Installing $Package" {
-        param($Id)
-        winget install `
-            --id $Id `
-            --silent `
-            --accept-package-agreements `
-            --accept-source-agreements
-    } -ArgumentList $Package
-}
+# Use Scoop for btop and for tools not available in Winget.
+$ScoopPackages = @(
+    "btop",
+    "figlet"
+)
 
 # ------------------------------------
-# figlet (big letters for the banners)
+# Package helpers
 # ------------------------------------
 
-# winget has no figlet package, so we install it with Scoop.
-# Until figlet is installed, the banner uses the built-in logo.
-
-# Reload PATH so programs installed above (and Scoop below) can be found
+# Pick up newly installed commands without restarting this PowerShell session.
 function Update-SessionPath {
     $MachinePath = [Environment]::GetEnvironmentVariable("Path", "Machine")
     $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")
     $env:Path = "$MachinePath;$UserPath"
 }
 
-# Step 1: install Scoop if it is missing
-if (!(Get-Command scoop -ErrorAction SilentlyContinue)) {
+# Scoop refuses to run as admin unless we pass -RunAsAdmin, so we check first.
+function Test-IsAdmin {
+    $Identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $Principal = New-Object Security.Principal.WindowsPrincipal $Identity
+    $AdminRole = [Security.Principal.WindowsBuiltInRole]::Administrator
+
+    if ($Principal.IsInRole($AdminRole)) {
+        return $true
+    }
+    return $false
+}
+
+function Install-ScoopIfMissing {
+    if (Test-Command "scoop") {
+        return
+    }
 
     # Scoop needs an execution policy that allows scripts
+    $Policy = (Get-ExecutionPolicy).ToString()
     $AllowedPolicies = @("Unrestricted", "RemoteSigned", "Bypass")
-    if ((Get-ExecutionPolicy).ToString() -notin $AllowedPolicies) {
+    if ($AllowedPolicies -notcontains $Policy) {
         Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
     }
 
-    # The Scoop installer refuses to run as admin unless we pass -RunAsAdmin
-    $Identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    $IsAdmin = ([Security.Principal.WindowsPrincipal]$Identity).IsInRole(
-        [Security.Principal.WindowsBuiltInRole]::Administrator
-    )
+    Show-Loading "Installing Scoop"
 
-    Invoke-WithSpinner "Installing Scoop" {
-        param($AsAdmin)
-        $ScoopInstaller = [scriptblock]::Create((Invoke-RestMethod "https://get.scoop.sh"))
-        if ($AsAdmin) {
-            & $ScoopInstaller -RunAsAdmin
-        }
-        else {
-            & $ScoopInstaller
-        }
-    } -ArgumentList $IsAdmin
+    # Download Scoop's installer and turn the text into a script we can run
+    $InstallerText = Invoke-RestMethod "https://get.scoop.sh" -ErrorAction Stop
+    $ScoopInstaller = [scriptblock]::Create($InstallerText)
 
-    Update-SessionPath
-}
-
-# Step 2: install figlet with Scoop
-if (Get-Command scoop -ErrorAction SilentlyContinue) {
-    Invoke-WithSpinner "Installing figlet" {
-        scoop install figlet
+    if (Test-IsAdmin) {
+        & $ScoopInstaller -RunAsAdmin
+    }
+    else {
+        & $ScoopInstaller
     }
 
     Update-SessionPath
+
+    if (-not (Test-Command "scoop")) {
+        throw "Scoop installation failed."
+    }
+}
+
+function Install-ScoopPackageIfMissing {
+    param([string]$Name)
+
+    if (Get-ScoopPackagePath $Name) {
+        Write-Host "[OK] Scoop $Name already installed" -ForegroundColor Green
+        return
+    }
+
+    Show-Loading "Installing $Name with Scoop"
+    & scoop install $Name
+
+    if (-not (Get-ScoopPackagePath $Name)) {
+        throw "Scoop failed to install $Name."
+    }
+}
+
+function Install-WingetPackage {
+    param([string]$Id)
+
+    Invoke-WithSpinner "Installing $Id" {
+        param($PackageId)
+        winget install `
+            --id $PackageId `
+            --silent `
+            --accept-package-agreements `
+            --accept-source-agreements
+    } -ArgumentList $Id
+}
+
+# bat and btop may already be installed another way (for example by Scoop).
+# Then we skip them so you don't end up with two copies.
+function Test-AlreadyInstalled {
+    param([string]$Package)
+
+    if ($Package -eq "sharkdp.bat") {
+        return (Test-Command "bat.exe")
+    }
+
+    if ($Package -eq "btop") {
+        if (Test-Command "btop.exe") {
+            return $true
+        }
+        if (Test-Command "btop4win.exe") {
+            return $true
+        }
+    }
+
+    return $false
 }
 
 # ------------------------------------
-# Clone dotfiles (always fresh)
+# Install packages
 # ------------------------------------
 
-# Remove any existing copy so every run starts from a clean clone
+Show-Loading "Installing packages..."
+
+Update-SessionPath
+foreach ($Package in $WingetPackages) {
+    if (Test-AlreadyInstalled $Package) {
+        Write-Host "[OK] $Package already available" -ForegroundColor Green
+        continue
+    }
+
+    Install-WingetPackage $Package
+}
+
+Update-SessionPath
+Install-ScoopIfMissing
+foreach ($Package in $ScoopPackages) {
+    if (Test-AlreadyInstalled $Package) {
+        Write-Host "[OK] $Package already available" -ForegroundColor Green
+        continue
+    }
+
+    Install-ScoopPackageIfMissing $Package
+}
+Update-SessionPath
+
+# ------------------------------------
+# Reuse or clone dotfiles
+# ------------------------------------
+
 if (Test-Path $Dotfiles) {
-    Show-Loading "Existing $Dotfiles found, removing for a fresh clone"
-    Set-Location $HOME
-    Remove-Item $Dotfiles -Recurse -Force
+    if (!(Test-Path (Join-Path $Dotfiles ".git"))) {
+        throw "$Dotfiles already exists but is not a Git checkout. Move it aside before installing."
+    }
+    Show-Loading "Using existing checkout at $Dotfiles"
 }
-
-git clone --depth 1 $Repo $Dotfiles
+else {
+    git clone --depth 1 $Repo $Dotfiles
+    if ($LASTEXITCODE -ne 0) {
+        throw "Failed to clone dotfiles into $Dotfiles."
+    }
+}
 
 # ------------------------------------
 # Link helper
@@ -211,6 +293,15 @@ if (Test-Path $WindowsConfig) {
             -Source $_.FullName `
             -Target "$HOME\.config\$($_.Name)"
     }
+}
+
+# ------------------------------------
+# Bat config and btop theme links
+# ------------------------------------
+
+& (Join-Path $Dotfiles "windows\scripts\link-config.ps1")
+if (!$?) {
+    throw "Failed to configure bat and btop."
 }
 
 # ------------------------------------

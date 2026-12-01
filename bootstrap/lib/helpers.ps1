@@ -41,7 +41,7 @@ function Show-Banner {
     Write-Host ""
 
     # Turn the title into big letters
-    if (Get-Command figlet -ErrorAction SilentlyContinue) {
+    if (Test-Command "figlet") {
         $Art = $Title | figlet
     }
     elseif ($Title -eq "Aviel's Dots") {
@@ -83,6 +83,46 @@ function Show-Loading {
     Write-Host "$ColorPeach::$ColorReset $Message"
 }
 
+# Is this command installed?  Usage:  if (Test-Command "bat") { ... }
+function Test-Command {
+    param([string]$Name)
+
+    $Command = Get-Command $Name -ErrorAction SilentlyContinue
+    if ($Command) {
+        return $true
+    }
+    return $false
+}
+
+# Returns the folder Scoop installed a package into, or nothing.
+#   Get-ScoopPackagePath "btop"  ->  C:\Users\you\scoop\apps\btop\current
+function Get-ScoopPackagePath {
+    param([string]$Name)
+
+    if (-not (Test-Command "scoop")) {
+        return $null
+    }
+
+    # 2>$null hides errors and 6>$null hides Scoop's Write-Host messages
+    $PackagePath = & scoop prefix $Name 2>$null 6>$null
+    $ScoopWorked = $?
+
+    if (-not $ScoopWorked) {
+        return $null
+    }
+    if (-not $PackagePath) {
+        return $null
+    }
+    if (-not (Test-Path -LiteralPath $PackagePath -PathType Container)) {
+        return $null
+    }
+    return $PackagePath
+}
+
+# Run a script block in the background with an animated spinner.
+#   Invoke-WithSpinner "Installing bat" { winget install sharkdp.bat }
+#
+# If the work fails, its errors are shown and the script stops.
 function Invoke-WithSpinner {
     param(
         [Parameter(Mandatory)][string]$Message,
@@ -92,30 +132,54 @@ function Invoke-WithSpinner {
 
     # Spinner frames, written as character codes (U+280B and so on), so
     # Windows PowerShell 5.1 can read this file even without a UTF-8 BOM
-    $Frames = 0x280B, 0x2819, 0x2839, 0x2838, 0x283C, 0x2834, 0x2826, 0x2827, 0x2807, 0x280F |
-        ForEach-Object { [string][char]$_ }
+    $FrameCodes = @(0x280B, 0x2819, 0x2839, 0x2838, 0x283C, 0x2834, 0x2826, 0x2827, 0x2807, 0x280F)
+    $Frames = @()
+    foreach ($Code in $FrameCodes) {
+        $Frames += [string][char]$Code
+    }
 
     # Run the work in the background so we can animate while it executes
     $Job = Start-Job -ScriptBlock $Action -ArgumentList $ArgumentList
-    $Index = 0
+    $FrameNumber = 0
 
-    while ($Job.State -eq 'Running') {
-        $Frame = $Frames[$Index % $Frames.Length]
-        # \r rewrites the same line each tick to animate in place
+    while ($Job.State -eq "Running") {
+        $Frame = $Frames[$FrameNumber]
+        # `r moves back to the start of the line, so each frame draws over the last
         Write-Host -NoNewline "`r$ColorPeach$Frame$ColorReset $Message"
         Start-Sleep -Milliseconds 100
-        $Index++
+
+        $FrameNumber++
+        if ($FrameNumber -ge $Frames.Count) {
+            $FrameNumber = 0
+        }
     }
 
-    $Ok = $Job.State -eq 'Completed'
-    Remove-Job $Job -Force
+    # The work succeeded when the job completed without errors
+    $Succeeded = $true
+    if ($Job.State -ne "Completed") {
+        $Succeeded = $false
+    }
+    if ($Job.ChildJobs[0].Error.Count -gt 0) {
+        $Succeeded = $false
+    }
+
+    try {
+        if (-not $Succeeded) {
+            # Show the job's output and errors so you can see what went wrong
+            Receive-Job $Job -ErrorAction Continue | Out-Host
+        }
+    }
+    finally {
+        Remove-Job $Job -Force
+    }
 
     # Check mark (U+2713) and cross (U+2717), as character codes for the same reason
-    if ($Ok) {
+    if ($Succeeded) {
         Write-Host "`r$ColorGreen$([char]0x2713)$ColorReset $Message"
     }
     else {
         Write-Host "`r$ColorPeach$([char]0x2717)$ColorReset $Message"
+        throw "$Message failed."
     }
 }
 
@@ -123,7 +187,7 @@ function Show-Done {
     param([string]$Message)
 
     Write-Host ""
-    Write-Host "$ColorPeach--------------------------------------------------$ColorReset"
+    Write-Host "$ColorPeach$('-' * 50)$ColorReset"
     Write-Host ""
     Write-Host "$ColorGreen[DONE]$ColorReset $Message"
     Write-Host ""

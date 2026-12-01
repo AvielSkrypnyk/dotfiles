@@ -47,6 +47,7 @@ brew install \
   stow \
   zsh \
   starship \
+  bat \
   btop \
   htop \
   cava \
@@ -160,6 +161,8 @@ done
 stow common
 stow unix
 stow macos
+
+build_bat_cache
 
 # PowerShell is optional on macOS. If it is installed, add dots-update to its profile too.
 if command -v pwsh >/dev/null 2>&1; then
