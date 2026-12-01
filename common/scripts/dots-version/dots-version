@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
 
 set -euo pipefail
 

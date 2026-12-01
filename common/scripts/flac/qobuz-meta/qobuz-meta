@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
 
 import os
 import shutil

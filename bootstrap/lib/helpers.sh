@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
+
 # ------------------------------------
 # Shared bootstrap helpers
 # Colors, banner and status output.
@@ -13,6 +17,7 @@ COLOR_TEXT='\033[38;2;202;211;245m'
 COLOR_RESET='\033[0m'
 
 AUTHOR_NAME="Aviel Skrypnyk"
+PROJECT_NAME="Aviel's Dots"
 
 # Is this command installed?  Usage:  if has_command bat; then ...
 has_command() {
@@ -47,16 +52,44 @@ print_centered() {
   printf "%s${color}%s${COLOR_RESET}\n" "$(repeat_char " " "$spaces")" "$text"
 }
 
+# Turn a script path into a banner title.
+#   script_title "/home/me/dotfiles/common/scripts/dots-update/dots-update"   ->   "Dots Update"
+script_title() {
+  local name
+  local word
+  local first_letter
+  local title=""
+
+  # /path/to/dots-update.sh  ->  dots-update
+  name="$(basename "$1")"
+  name="${name%.*}"
+
+  # dots-update  ->  dots update
+  name="${name//-/ }"
+
+  # dots update  ->  Dots Update  (tr also works on macOS's old Bash)
+  for word in $name; do
+    first_letter="$(printf '%s' "${word:0:1}" | tr '[:lower:]' '[:upper:]')"
+    title="$title $first_letter${word:1}"
+  done
+
+  # Remove the space in front
+  echo "${title# }"
+}
+
 # Big banner: the title in big letters, a subtitle and "by ...".
-#   show_banner "Aviel's Dots" "Linux dotfiles bootstrap"
+#   show_banner                                             title from the script name, subtitle "Aviel's Dots"
+#   show_banner "Aviel's Dots" "Linux dotfiles bootstrap"   to use own title and subtitle
 #
 # The title is piped into figlet. On a clean computer figlet is not
 # installed yet (the installer adds it), so then:
 #   - "Aviel's Dots" uses the built-in logo below
 #   - any other title is shown as plain text
 show_banner() {
-  local title="$1"
-  local subtitle="$2"
+  # No title given? Use the name of the running script ($0).
+  local title="${1:-$(script_title "$0")}"
+  # No subtitle given? Use the project name.
+  local subtitle="${2:-$PROJECT_NAME}"
   local by="by $AUTHOR_NAME"
   local art
 
@@ -66,7 +99,7 @@ show_banner() {
   # Turn the title into big letters
   if has_command figlet; then
     art="$(echo "$title" | figlet)"
-  elif [ "$title" = "Aviel's Dots" ]; then
+  elif [ "$title" = "$PROJECT_NAME" ]; then
     # Built-in logo, inline so it always shows (even when helpers are fetched
     # over the network). Avoids a heredoc, which doesn't survive eval.
     art="$(printf '%s\n' \

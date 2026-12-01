@@ -1,3 +1,7 @@
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
+
 # Points bat at the repo config and copies the Catppuccin themes into btop.
 # Run it again after changing a theme.
 
@@ -63,6 +67,11 @@ function Copy-BtopThemes {
         Copy-Item $Theme.FullName $Target
         Write-Host "[OK] $($Theme.Name)" -ForegroundColor Green
     }
+}
+
+# The installer already shows its own banner
+if (-not $env:DOTS_INSTALLING) {
+    Show-Banner
 }
 
 Set-BatConfig

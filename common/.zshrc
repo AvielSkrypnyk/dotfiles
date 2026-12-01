@@ -71,7 +71,7 @@ command -v starship >/dev/null &&
 # -----------------------------
 
 dots-update() {
-  bash "$HOME/dotfiles/common/scripts/dots-update/dots-update.sh" "$@"
+  bash "$HOME/dotfiles/common/scripts/dots-update/dots-update" "$@"
 }
 
 if [[ $- == *i* ]]; then

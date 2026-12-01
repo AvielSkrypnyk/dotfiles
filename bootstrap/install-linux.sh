@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
 
 set -e
 
@@ -193,7 +196,8 @@ fi
 # ------------------------------------
 
 # Ask which Starship style to use (~/.config/starship.toml links to it)
-bash "$DOTFILES/common/scripts/starship-style/starship-style"
+# DOTS_INSTALLING=1 hides the script's own banner during the install
+DOTS_INSTALLING=1 bash "$DOTFILES/common/scripts/starship-style/starship-style"
 
 # ------------------------------------
 # Apply Configs

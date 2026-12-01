@@ -1,3 +1,7 @@
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
+
 # Switch the Starship prompt style (Windows)
 # Usage: starship-style [name]
 
@@ -10,6 +14,8 @@ $ErrorActionPreference = "Stop"
 
 $StylesDir = "$HOME\dotfiles\common\.config\starship"
 $Target    = "$HOME\.config\starship.toml"
+
+. "$HOME\dotfiles\bootstrap\lib\helpers.ps1"
 
 function Show-Styles {
     Write-Host "Available styles:"
@@ -125,6 +131,11 @@ function Apply-Style {
 }
 
 function Main {
+    # The installer already shows its own banner
+    if (-not $env:DOTS_INSTALLING) {
+        Show-Banner
+    }
+
     if (-not (Choose-Style)) {
         return
     }

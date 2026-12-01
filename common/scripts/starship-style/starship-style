@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
 # Switch the Starship prompt style (macOS / Linux).
 #
 #   starship-style          list styles and prompt for a name (Enter = default)
@@ -12,6 +15,9 @@ set -euo pipefail
 
 readonly STYLES_DIR="$HOME/dotfiles/common/.config/starship"
 readonly TARGET="$HOME/.config/starship.toml"
+
+# shellcheck source=../../../bootstrap/lib/helpers.sh
+. "$HOME/dotfiles/bootstrap/lib/helpers.sh"
 
 style="${1:-}"
 
@@ -107,6 +113,11 @@ apply_style() {
 }
 
 main() {
+    # The installer already shows its own banner
+    if [[ -z "${DOTS_INSTALLING:-}" ]]; then
+        show_banner
+    fi
+
     choose_style
     validate_style
     handle_unknown_style

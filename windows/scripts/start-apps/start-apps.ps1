@@ -1,5 +1,12 @@
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
+
 # PowerShell script for automatic startup
 # This script will run specified commands or programs automatically when the system starts.
+
+$Dotfiles = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
+. (Join-Path $Dotfiles "bootstrap\lib\helpers.ps1")
 
 # Startup programs per profile, read from apps.json next to this script
 $Apps = Get-Content "$PSScriptRoot\apps.json" -Raw | ConvertFrom-Json
@@ -59,6 +66,7 @@ function Exit-OnEnter {
 # Terminal -> Choose -> Start (skips missing apps) -> Done -> Enter closes the terminal
 
 function Main {
+    Show-Banner
     $programs = Choose-Profile
     Start-Programs -Programs $Apps.AlwaysApps
     Start-Programs -Programs $programs

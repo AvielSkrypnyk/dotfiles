@@ -164,7 +164,7 @@
             "param": "-NoProfile -Command",
             "key": "                 Aviel's Dots",
             "keyColor": "magenta",
-            "text": "& \"$HOME\\dotfiles\\common\\scripts\\check-version\\check-version.ps1\""
+            "text": "& \"$HOME\\dotfiles\\common\\scripts\\dots-version\\dots-version.ps1\""
         },
         {
             "type": "command",
@@ -173,7 +173,7 @@
             "param": "-c",
             "key": "                 Aviel's Dots",
             "keyColor": "magenta",
-            "text": "\"$HOME/dotfiles/common/scripts/check-version/check-version.sh\""
+            "text": "\"$HOME/dotfiles/common/scripts/dots-version/dots-version\""
         },
         {
             "type": "custom",

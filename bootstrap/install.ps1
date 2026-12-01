@@ -1,3 +1,7 @@
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
+
 $Repo = "https://github.com/AvielSkrypnyk/dotfiles.git"
 $Dotfiles = "$HOME\dotfiles"
 
@@ -19,6 +23,9 @@ else {
 }
 
 Show-Banner "Aviel's Dots" "Windows dotfiles bootstrap"
+
+# Scripts started by this installer skip their own banner
+$env:DOTS_INSTALLING = "1"
 
 # ------------------------------------
 # Package lists
@@ -337,20 +344,6 @@ $StarshipStylePath = Join-Path $Dotfiles "common\scripts\starship-style\starship
 # Runs the Starship style script
 & $StarshipStylePath
 
-if ($ProfileContent -notmatch "function starship-style") {
-
-    Add-Content `
-        -Path $PROFILE `
-        -Value "`nfunction starship-style { & '$StarshipStylePath' @args }`n"
-}
-
-if ($ProfileContent -notmatch "function start-apps") {
-
-    Add-Content `
-        -Path $PROFILE `
-        -Value "`nfunction start-apps { & '$Dotfiles\common\scripts\start-apps\start-apps.ps1' @args }`n"
-}
-
 if ($ProfileContent -notmatch "starship init powershell") {
 
     Add-Content `
@@ -365,7 +358,8 @@ if ($ProfileContent -notmatch "Get-Command fastfetch") {
         -Value "`nif (Get-Command fastfetch -ErrorAction SilentlyContinue) {`n    fastfetch`n}`n"
 }
 
-# Add the dots-update command and the "ask to update" check (after fastfetch)
+# Add the profile commands (dots-update, starship-style, start-apps)
+# and the "ask to update" check (after fastfetch)
 $DotsUpdatePath = Join-Path $Dotfiles "common\scripts\dots-update\dots-update.ps1"
 & $DotsUpdatePath -InstallProfile
 
@@ -623,16 +617,12 @@ if ($EnableStartApps -match '^[yY]') {
         $Shortcut.TargetPath = "pwsh.exe"
 
         $Shortcut.Arguments =
-            "-NoProfile -ExecutionPolicy Bypass -File `"$HOME\dotfiles\common\scripts\start-apps\start-apps.ps1`""
+            "-NoProfile -ExecutionPolicy Bypass -File `"$HOME\dotfiles\windows\scripts\start-apps\start-apps.ps1`""
 
         $Shortcut.WorkingDirectory =
             "$HOME\dotfiles"
 
         $Shortcut.Save()
-
-        if (Test-Path "$Startup\Auto-start.lnk") {
-            Remove-Item "$Startup\Auto-start.lnk" -ErrorAction Stop
-        }
 
         Write-Host "[OK] Start-apps autostart configured" -ForegroundColor Green
     }
@@ -692,5 +682,6 @@ else {
 # ------------------------------------
 
 Show-Done "Aviel's Dots are ready."
+Remove-Item Env:\DOTS_INSTALLING -ErrorAction SilentlyContinue
 Write-Host "$ColorBlue         Restart Windows Terminal and PowerShell.$ColorReset"
 Write-Host ""
