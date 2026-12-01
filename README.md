@@ -18,6 +18,15 @@ dotfiles/
 │
 ├── common/
 │   ├── .config/
+│   │   ├── bat/
+│   │   │   ├── themes/
+│   │   │   │   ├── Catppuccin Frappe.tmTheme
+│   │   │   │   ├── Catppuccin Latte.tmTheme
+│   │   │   │   ├── Catppuccin Macchiato.tmTheme
+│   │   │   │   ├── Catppuccin Mocha.tmTheme
+│   │   │   │   └── LICENSE
+│   │   │   └── config
+│   │   │
 │   │   ├── btop/
 │   │   │   ├── themes/
 │   │   │   │   ├── catppuccin_frappe.theme
@@ -63,6 +72,8 @@ dotfiles/
 │   │       └── sunset.toml
 │   │
 │   ├── bin/
+│   │   ├── dotfiles-version
+│   │   ├── dots-update
 │   │   ├── qobuz-meta
 │   │   └── starship-style
 │   │
@@ -152,6 +163,15 @@ dotfiles/
 │   │   │   ├── bunq.sh
 │   │   │   └── README.md
 │   │   │
+│   │   ├── check-version/
+│   │   │   ├── check-version.ps1
+│   │   │   └── check-version.sh
+│   │   │
+│   │   ├── dots-update/
+│   │   │   ├── dots-update.ps1
+│   │   │   ├── dots-update.sh
+│   │   │   └── README.md
+│   │   │
 │   │   ├── flac/
 │   │   │   └── qobuz-meta/
 │   │   │       ├── qobuz-meta
@@ -223,9 +243,10 @@ dotfiles/
     │   └── whkdrc
     │
     └── scripts/
-        └── komorebi/
-            ├── README.md
-            └── start-komorebi.ps1
+        ├── komorebi/
+        │   ├── README.md
+        │   └── start-komorebi.ps1
+        └── link-config.ps1
 ```
 <!-- /STRUCTURE -->
 
@@ -529,7 +550,7 @@ Theme    -> Catppuccin Macchiato (Peach)
 
 <!-- STATS -->
 ```text
-Commits     : 144
+Commits     : 146
 Open PRs    : 0
 Last Update : 2026-12-01
 ```
