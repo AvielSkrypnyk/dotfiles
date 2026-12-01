@@ -483,9 +483,9 @@ $HOME/dotfiles/linux/bin
 
 Collection of small CLI utilities.
 
-### dotfiles-version
+### dots-version
 
-- [dotfiles-version](common/scripts/check-version/check-version.sh) -
+- [dots-version](common/scripts/dots-version/dots-version) -
   compares the local dotfiles version with the latest version on GitHub
 
 ### flac
@@ -505,7 +505,7 @@ Collection of small CLI utilities.
 
 ### Windows scripts
 
-- [start-apps](common/scripts/start-apps/README.md) -
+- [start-apps](windows/scripts/start-apps/README.md) -
   interactively start apps using Basic, Semi-Code, or Fully-Code profiles
 - [komorebi](windows/scripts/komorebi/README.md) -
   helper script for komorebi startup manual

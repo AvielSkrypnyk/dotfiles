@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
 # Updates your dotfiles from GitHub.
 #
 #   dots-update         update now
@@ -302,7 +304,7 @@ apply_update() {
 }
 
 update_dotfiles() {
-  show_banner "Dots Update" "Aviel's Dots"
+  show_banner
 
   if ! check_can_update; then
     return 1

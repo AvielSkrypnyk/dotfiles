@@ -1,3 +1,7 @@
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
+
 komorebic start
 
 komorebic border-width 5

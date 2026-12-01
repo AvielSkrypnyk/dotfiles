@@ -9,7 +9,7 @@ dots-update
 
 | File | Used on |
 | --- | --- |
-| `dots-update.sh` | Linux, macOS (zsh `dots-update` calls it) |
+| `dots-update` | Linux, macOS (zsh `dots-update` calls it) |
 | `dots-update.ps1` | Windows |
 
 ## What it does
@@ -55,14 +55,18 @@ Do you want to update now? [Y/n]
 
 It stays quiet when you're offline or already up to date.
 
-Installed PowerShell after your dotfiles? Run once:
+Installed PowerShell after your dotfiles, or a command is missing? Run once:
 
 ```powershell
 & "$HOME\dotfiles\common\scripts\dots-update\dots-update.ps1" -InstallProfile
 ```
 
+This adds `dots-update`, `starship-style`, and `start-apps` to your profile.
+Every Windows update reruns it, so new or moved commands just work.
+
 ## Editing the scripts
 
 - Step order: `update_dotfiles` (`.sh`) or `Update-Dotfiles` (`.ps1`).
+- New PowerShell command: add it to `$ProfileCommands` in `dots-update.ps1`.
 - Banner and loading spinner: `bootstrap/lib/helpers.sh` and `helpers.ps1`.
 - Keep the **Update now?** question before any stash, discard, or branch switch.

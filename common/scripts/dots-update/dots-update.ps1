@@ -1,8 +1,11 @@
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
 # Updates your dotfiles from GitHub.
 #
 #   dots-update                       update now
 #   dots-update -Ask                  only ask when a new version exists (used at startup)
-#   dots-update.ps1 -InstallProfile   add dots-update to your PowerShell profile
+#   dots-update.ps1 -InstallProfile   run so new or moved commands reach your profile
 param(
     [switch]$Ask,
     [switch]$InstallProfile
@@ -433,7 +436,7 @@ function Update-ToLatestMain {
 }
 
 function Update-Dotfiles {
-    Show-Banner "Dots Update" "Aviel's Dots"
+    Show-Banner
 
     Stop-IfCannotUpdate
     $OldVersion = Get-LocalVersion
@@ -471,6 +474,10 @@ function Update-Dotfiles {
     }
 
     Update-ToLatestMain $Branch $LatestCommit $Action
+
+    # Run the newly downloaded script, so new or moved commands reach your profile
+    Show-Loading "Updating profile commands..."
+    & (Join-Path $Dotfiles "common\scripts\dots-update\dots-update.ps1") -InstallProfile
 
     $NewVersion = Get-LocalVersion
     Show-Done "Aviel's Dots updated: $OldVersion -> $NewVersion"
@@ -512,7 +519,44 @@ function Request-Update {
     }
 }
 
-# Add the dots-update command and the startup check to your profile (only once).
+# Commands added to your profile: name -> script inside the dotfiles folder.
+# Add a line here to get a new command after the next update.
+$ProfileCommands = [ordered]@{
+    "dots-update"    = "common\scripts\dots-update\dots-update.ps1"
+    "starship-style" = "common\scripts\starship-style\starship-style.ps1"
+    "start-apps"     = "windows\scripts\start-apps\start-apps.ps1"
+}
+
+# Write "function <name> { & '<path>' @args }" to the profile.
+# An old line for the same command is replaced in place, so moved scripts keep working.
+function Set-ProfileCommand {
+    param([string]$Name, [string]$ScriptPath)
+
+    # A ' inside single quotes is written as ''
+    $QuotedPath = $ScriptPath.Replace("'", "''")
+    $NewLine = "function $Name { & '$QuotedPath' @args }"
+
+    $Lines = @(Get-Content $PROFILE)
+    $Found = $false
+    $NewLines = foreach ($Line in $Lines) {
+        if ($Line -match "^function $Name \{") {
+            $Found = $true
+            $NewLine
+        }
+        else {
+            $Line
+        }
+    }
+
+    if (-not $Found) {
+        Add-Content $PROFILE "`n$NewLine"
+    }
+    elseif ($Lines -notcontains $NewLine) {
+        Set-Content $PROFILE $NewLines
+    }
+}
+
+# Add the profile commands and the startup check to your profile.
 function Add-ToProfile {
     $ProfileFolder = Split-Path $PROFILE -Parent
     New-Item -ItemType Directory -Force -Path $ProfileFolder | Out-Null
@@ -521,14 +565,13 @@ function Add-ToProfile {
         New-Item -ItemType File -Path $PROFILE | Out-Null
     }
 
-    # [string] turns an empty profile into "" so the checks below work
-    $Content = [string](Get-Content $PROFILE -Raw)
-
-    if ($Content -notmatch "function dots-update") {
-        # A ' inside single quotes is written as ''
-        $QuotedPath = $PSCommandPath.Replace("'", "''")
-        Add-Content $PROFILE "`nfunction dots-update { & '$QuotedPath' @args }"
+    foreach ($Name in $ProfileCommands.Keys) {
+        $ScriptPath = Join-Path $Dotfiles $ProfileCommands[$Name]
+        Set-ProfileCommand $Name $ScriptPath
     }
+
+    # [string] turns an empty profile into "" so the check below works
+    $Content = [string](Get-Content $PROFILE -Raw)
 
     if ($Content -notmatch "dots-update -Ask") {
         Add-Content $PROFILE "`ndots-update -Ask"
@@ -544,7 +587,7 @@ if ($InstallProfile) {
 }
 elseif (-not $OnWindows) {
     # On Linux and macOS the Bash version does the work
-    $BashScript = Join-Path $PSScriptRoot "dots-update.sh"
+    $BashScript = Join-Path $PSScriptRoot "dots-update"
 
     if ($Ask) {
         & bash $BashScript --ask

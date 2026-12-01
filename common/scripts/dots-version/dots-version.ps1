@@ -1,3 +1,7 @@
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
+
 $VersionFile = "$HOME\dotfiles\VERSION"
 $RemoteUrl = "https://raw.githubusercontent.com/AvielSkrypnyk/dotfiles/main/VERSION"
 

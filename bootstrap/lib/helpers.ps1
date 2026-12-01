@@ -1,3 +1,7 @@
+# Made by Aviel Skrypnyk
+# Repository:
+# https://github.com/AvielSkrypnyk/dotfiles
+
 # ------------------------------------
 # Shared bootstrap helpers
 # Colors, banner and status output.
@@ -12,6 +16,7 @@ $ColorText  = "$([char]27)[38;2;202;211;245m"
 $ColorReset = "$([char]27)[0m"
 
 $AuthorName = "Aviel Skrypnyk"
+$ProjectName = "Aviel's Dots"
 
 # Built-in "Aviel's Dots" logo, used when figlet is not installed yet
 $AvielsDotsLogo = @(
@@ -22,8 +27,24 @@ $AvielsDotsLogo = @(
     '/_/   \_\_/ |_|\___|_| |___/ |____/ \___/ \__|___/'
 )
 
+# Turn a script path into a banner title.
+#   Get-ScriptTitle "C:\dotfiles\windows\scripts\link-config.ps1"   ->   "Link Config"
+function Get-ScriptTitle {
+    param([string]$ScriptPath)
+
+    # link-config.ps1  ->  link-config
+    $Name = [IO.Path]::GetFileNameWithoutExtension($ScriptPath)
+
+    # link-config  ->  link config
+    $Name = $Name.Replace("-", " ")
+
+    # link config  ->  Link Config
+    return (Get-Culture).TextInfo.ToTitleCase($Name)
+}
+
 # Big banner: the title in big letters, a subtitle and "by ...".
-#   Show-Banner "Aviel's Dots" "Windows dotfiles bootstrap"
+#   Show-Banner                                               title from the script name, subtitle "Aviel's Dots"
+#   Show-Banner "Aviel's Dots" "Windows dotfiles bootstrap"   to use own title and subtitle
 #
 # The title is piped into figlet. On a clean computer figlet is not
 # installed yet (the installer adds it), so then:
@@ -32,8 +53,13 @@ $AvielsDotsLogo = @(
 function Show-Banner {
     param(
         [string]$Title,
-        [string]$Subtitle
+        [string]$Subtitle = $ProjectName
     )
+
+    # No title given? Use the name of the script that called Show-Banner.
+    if (-not $Title) {
+        $Title = Get-ScriptTitle $MyInvocation.PSCommandPath
+    }
 
     $By = "by $AuthorName"
 
@@ -44,7 +70,7 @@ function Show-Banner {
     if (Test-Command "figlet") {
         $Art = $Title | figlet
     }
-    elseif ($Title -eq "Aviel's Dots") {
+    elseif ($Title -eq $ProjectName) {
         $Art = $AvielsDotsLogo
     }
     else {

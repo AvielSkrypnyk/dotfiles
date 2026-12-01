@@ -26,13 +26,6 @@ cd $env:USERPROFILE\dotfiles\common\scripts\bunq
 .\bunq.ps1
 ```
 
-Alternative:
-
-```bat
-cd %USERPROFILE%\dotfiles\common\scripts\bunq
-bunq.cmd
-```
-
 ## Run on macOS
 
 ```bash
@@ -137,7 +130,7 @@ dotnet publish bunq-suite/Bunq.Cli/Bunq.Cli.csproj -c Release -r linux-x64 --sel
 dotnet publish bunq-suite/Bunq.Cli/Bunq.Cli.csproj -c Release -r osx-arm64 --self-contained true /p:PublishSingleFile=true -o dist/osx-arm64
 ```
 
-Wrappers (`bunq.ps1`, `bunq.cmd`, `bunq.sh`) first try `dist/<rid>/` and fallback to `dotnet run`.
+Wrappers (`bunq.ps1`, `bunq.sh`) first try `dist/<rid>/` and fallback to `dotnet run`.
 
 ---
 
