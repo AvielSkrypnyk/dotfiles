@@ -4,8 +4,10 @@
 # https://github.com/AvielSkrypnyk/dotfiles
 # Switch the Starship prompt style (macOS / Linux).
 #
-#   starship-style          list styles and prompt for a name (Enter = default)
-#   starship-style kali     switch straight to a style
+#   starship-style          list numbered styles and prompt for a name or number
+#                           (Enter = default)
+#   starship-style kali     switch straight to a style by name
+#   starship-style 2        switch straight to a style by number
 #
 # When prompting, show the current style if it matches a preset.
 # ~/.config/starship.toml becomes a symlink to the chosen style, so edits to
@@ -21,9 +23,42 @@ readonly TARGET="$HOME/.config/starship.toml"
 
 style="${1:-}"
 
+# Number -> style name, e.g. STYLES[1]="default", STYLES[2]="kali".
+# A plain array keyed by number works like a dictionary and,
+# unlike `declare -A`, also runs on the old Bash 3.2 shipped with macOS.
+STYLES=()
+
+load_styles() {
+    local file
+    local number=1
+
+    for file in "$STYLES_DIR"/*.toml; do
+        STYLES[number]=$(basename "$file" .toml)
+        number=$((number + 1))
+    done
+}
+
 show_styles() {
     echo "Available styles:"
-    ls "$STYLES_DIR" | sed 's/\.toml$//'
+
+    local number
+    for number in "${!STYLES[@]}"; do
+        echo "  $number) ${STYLES[number]}"
+    done
+}
+
+# Turn a number like "2" into the matching style name.
+resolve_style_number() {
+    if [[ ! $style =~ ^[1-9][0-9]*$ ]]; then
+        return 0
+    fi
+
+    if [[ -z ${STYLES[style]:-} ]]; then
+        echo "Unknown style number: $style" >&2
+        exit 1
+    fi
+
+    style="${STYLES[style]}"
 }
 
 detect_active_style() {
@@ -55,7 +90,7 @@ choose_style() {
     echo
 
     if [[ -t 2 && -r /dev/tty ]]; then
-        read -rp "Style (Enter = default): " style </dev/tty
+        read -rp "Style name or number (Enter = default): " style </dev/tty
     else
         echo "No terminal available; using the default style."
     fi
@@ -118,7 +153,9 @@ main() {
         show_banner
     fi
 
+    load_styles
     choose_style
+    resolve_style_number
     validate_style
     handle_unknown_style
     apply_style

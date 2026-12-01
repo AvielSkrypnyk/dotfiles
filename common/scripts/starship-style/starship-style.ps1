@@ -3,7 +3,7 @@
 # https://github.com/AvielSkrypnyk/dotfiles
 
 # Switch the Starship prompt style (Windows)
-# Usage: starship-style [name]
+# Usage: starship-style [name | number]
 
 param(
     [string]$Style
@@ -17,14 +17,37 @@ $Target    = "$HOME\.config\starship.toml"
 
 . "$HOME\dotfiles\bootstrap\lib\helpers.ps1"
 
+# Number -> style name, e.g. @{ "1" = "default"; "2" = "kali" }
+$Styles = [ordered]@{}
+
+function Load-Styles {
+    $number = 1
+
+    foreach ($file in Get-ChildItem $StylesDir -Filter '*.toml' | Sort-Object BaseName) {
+        $Styles["$number"] = $file.BaseName
+        $number++
+    }
+}
+
 function Show-Styles {
     Write-Host "Available styles:"
 
-    Get-ChildItem $StylesDir -Filter '*.toml' |
-        Sort-Object BaseName |
-        ForEach-Object {
-            Write-Host "  $($_.BaseName)"
-        }
+    foreach ($number in $Styles.Keys) {
+        Write-Host "  $number) $($Styles[$number])"
+    }
+}
+
+# Turn a number like "2" into the matching style name.
+function Resolve-StyleNumber {
+    if ($Style -notmatch '^[1-9][0-9]*$') {
+        return
+    }
+
+    if (-not $Styles.Contains($Style)) {
+        throw "Unknown style number: $Style"
+    }
+
+    $script:Style = $Styles[$Style]
 }
 
 function Get-ActiveStyle {
@@ -57,7 +80,7 @@ function Choose-Style {
 
     Write-Host ""
 
-    $script:Style = Read-Host "Style (Enter = default)"
+    $script:Style = Read-Host "Style name or number (Enter = default)"
 
     if (-not $script:Style) {
         $script:Style = "default"
@@ -136,10 +159,13 @@ function Main {
         Show-Banner
     }
 
+    Load-Styles
+
     if (-not (Choose-Style)) {
         return
     }
 
+    Resolve-StyleNumber
     Validate-Style
     if (-not (Handle-UnknownStyle)) {
         return
