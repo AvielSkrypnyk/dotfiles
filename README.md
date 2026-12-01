@@ -72,8 +72,8 @@ dotfiles/
 │   │       └── sunset.toml
 │   │
 │   ├── bin/
-│   │   ├── dotfiles-version
 │   │   ├── dots-update
+│   │   ├── dots-version
 │   │   ├── qobuz-meta
 │   │   └── starship-style
 │   │
@@ -158,19 +158,18 @@ dotfiles/
 │   │   │   │   │   ├── AssemblyInfo.cs
 │   │   │   │   │   └── Bunq.Tests.csproj
 │   │   │   │   └── bunq-suite.sln
-│   │   │   ├── bunq.cmd
 │   │   │   ├── bunq.ps1
 │   │   │   ├── bunq.sh
 │   │   │   └── README.md
 │   │   │
-│   │   ├── check-version/
-│   │   │   ├── check-version.ps1
-│   │   │   └── check-version.sh
-│   │   │
 │   │   ├── dots-update/
+│   │   │   ├── dots-update
 │   │   │   ├── dots-update.ps1
-│   │   │   ├── dots-update.sh
 │   │   │   └── README.md
+│   │   │
+│   │   ├── dots-version/
+│   │   │   ├── dots-version
+│   │   │   └── dots-version.ps1
 │   │   │
 │   │   ├── flac/
 │   │   │   └── qobuz-meta/
@@ -178,14 +177,9 @@ dotfiles/
 │   │   │       ├── README.md
 │   │   │       └── requirements.txt
 │   │   │
-│   │   ├── starship-style/
-│   │   │   ├── starship-style
-│   │   │   └── starship-style.ps1
-│   │   │
-│   │   └── start-apps/
-│   │       ├── apps.json
-│   │       ├── README.md
-│   │       └── start-apps.ps1
+│   │   └── starship-style/
+│   │       ├── starship-style
+│   │       └── starship-style.ps1
 │   ├── .stow-local-ignore
 │   └── .zshrc
 │
@@ -246,6 +240,11 @@ dotfiles/
         ├── komorebi/
         │   ├── README.md
         │   └── start-komorebi.ps1
+        │
+        ├── start-apps/
+        │   ├── apps.json
+        │   ├── README.md
+        │   └── start-apps.ps1
         └── link-config.ps1
 ```
 <!-- /STRUCTURE -->
@@ -550,7 +549,7 @@ Theme    -> Catppuccin Macchiato (Peach)
 
 <!-- STATS -->
 ```text
-Commits     : 150
+Commits     : 152
 Open PRs    : 0
 Last Update : 2026-12-01
 ```
