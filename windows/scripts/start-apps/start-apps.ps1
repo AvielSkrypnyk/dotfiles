@@ -8,6 +8,11 @@
 $Dotfiles = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 . (Join-Path $Dotfiles "bootstrap\lib\helpers.ps1")
 
+# Electron apps (like VS Code) attach to this terminal and print their logs here,
+# which breaks the "Press Enter" prompt. This stops them from attaching.
+# It is the same setting VS Code's own code.cmd launcher uses.
+$env:ELECTRON_NO_ATTACH_CONSOLE = "1"
+
 # Startup programs per profile, read from apps.json next to this script
 $Apps = Get-Content "$PSScriptRoot\apps.json" -Raw | ConvertFrom-Json
 
