@@ -252,14 +252,42 @@ show_release_notes() {
 # Config links
 # ------------------------------------
 
+# Run stow on all our config folders. Extra options (like --delete) go first.
+dots_stow() {
+  stow --dir "$DOTFILES" --target "$HOME" "$@" common unix "$OS_PACKAGE"
+}
+
 unlink_configs() {
   show_loading "Removing old links..."
-  stow --dir "$DOTFILES" --target "$HOME" --delete common unix "$OS_PACKAGE"
+  dots_stow --delete
 }
 
 link_configs() {
   show_loading "Linking configs..."
-  stow --dir "$DOTFILES" --target "$HOME" common unix "$OS_PACKAGE"
+  dots_stow
+}
+
+# Try the links first without changing anything ("--no" = test run).
+# So we never remove the old links when the new ones can't be made.
+check_configs_can_link() {
+  if dots_stow --no 2>/dev/null; then
+    return 0
+  fi
+
+  echo "Update stopped. Nothing was changed. Stow found these problems:" >&2
+  dots_stow --no
+  echo "Move or delete those files, then run dots-update again." >&2
+  return 1
+}
+
+# Safety net: puts the links back when the update fails halfway.
+relink_after_failure() {
+  if link_configs; then
+    return 0
+  fi
+
+  echo "Could not put the config links back." >&2
+  echo "Fix the problems above, then run: stow --dir ~/dotfiles --target ~ common unix $OS_PACKAGE" >&2
 }
 
 # ------------------------------------
@@ -285,9 +313,13 @@ switch_to_latest_main() {
 }
 
 apply_update() {
+  if ! check_configs_can_link; then
+    return 1
+  fi
+
   # If any step below fails, the script stops.
   # "trap ... EXIT" makes sure the config links are put back even then.
-  trap link_configs EXIT
+  trap relink_after_failure EXIT
   unlink_configs
 
   if [ "$CHANGE_ACTION" = "stash" ]; then

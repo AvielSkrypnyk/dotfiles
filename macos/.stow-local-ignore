@@ -17,5 +17,15 @@ _darcs
 ^/COPYING
 \.stow-local-ignore
 
+# Finder metadata: every package can have one, so they would clash
+\.DS_Store
+
 # Script sources are run from the repo; only bin/ needs to reach PATH
 ^/scripts
+
+# iTerm2 creates these files itself; they must not be linked
+^/\.config/iterm2/sockets
+^/\.config/iterm2/tmp
+^/\.config/iterm2/AppSupport
+^/\.config/iterm2/it2
+^/\.config/iterm2/cc-status
