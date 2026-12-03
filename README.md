@@ -220,14 +220,15 @@ dotfiles/
 │   └── .zprofile
 │
 ├── unix/
-│   └── .config/
-│       └── kitty/
-│           ├── themes/
-│           │   ├── frappe.conf
-│           │   ├── latte.conf
-│           │   ├── macchiato.conf
-│           │   └── mocha.conf
-│           └── kitty.conf
+│   ├── .config/
+│   │   └── kitty/
+│   │       ├── themes/
+│   │       │   ├── frappe.conf
+│   │       │   ├── latte.conf
+│   │       │   ├── macchiato.conf
+│   │       │   └── mocha.conf
+│   │       └── kitty.conf
+│   └── .stow-local-ignore
 │
 └── windows/
     ├── .config/
@@ -549,8 +550,8 @@ Theme    -> Catppuccin Macchiato (Peach)
 
 <!-- STATS -->
 ```text
-Commits     : 168
-Open PRs    : 1
+Commits     : 170
+Open PRs    : 0
 Last Update : 2026-12-03
 ```
 <!-- /STATS -->
