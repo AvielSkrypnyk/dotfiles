@@ -66,10 +66,13 @@ dotfiles/
 │   │   ├── neofetch/
 │   │   │   └── config.conf
 │   │   │
-│   │   └── starship/
-│   │       ├── default.toml
-│   │       ├── kali.toml
-│   │       └── sunset.toml
+│   │   ├── starship/
+│   │   │   ├── default.toml
+│   │   │   ├── kali.toml
+│   │   │   └── sunset.toml
+│   │   │
+│   │   └── tmux/
+│   │       └── tmux.conf
 │   │
 │   ├── bin/
 │   │   ├── dots-update
@@ -562,7 +565,7 @@ Theme    -> Catppuccin Macchiato (Peach)
 
 <!-- STATS -->
 ```text
-Commits     : 175
+Commits     : 177
 Open PRs    : 0
 Last Update : 2026-12-10
 ```
