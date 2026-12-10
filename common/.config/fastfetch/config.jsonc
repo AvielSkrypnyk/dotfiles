@@ -160,11 +160,11 @@
         {
             "type": "command",
             "condition": { "system": "Windows" },
-            "shell": "pwsh.exe",
-            "param": "-NoProfile -Command",
+            "shell": "powershell.exe",
+            "param": "-NoProfile",
             "key": "                 Aviel's Dots",
             "keyColor": "magenta",
-            "text": "& \"$HOME\\dotfiles\\common\\scripts\\dots-version\\dots-version.ps1\""
+            "text": "pwsh.exe -NoProfile -File (Join-Path $HOME 'dotfiles\\common\\scripts\\dots-version\\dots-version.ps1')"
         },
         {
             "type": "command",
