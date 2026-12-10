@@ -362,6 +362,7 @@ recovery, the update flowchart, safety checks and PowerShell startup setup.
 ### Linux/macOS Shared Packages
 
 - kitty
+- tmux
 
 ### Fonts
 
@@ -383,6 +384,7 @@ See the [full Starship guide](docs/starship.md) for details.
 
 - PowerShell 7
 - Windows Terminal
+- psmux (native Windows tmux-compatible multiplexer; no WSL required)
 - komorebi
 - whkd
 - Scoop
@@ -451,13 +453,23 @@ To switch theme, edit the `--theme` line in `config`.
 The four Catppuccin themes live in `common/.config/btop/themes`.
 Pick one in btop's options menu.
 
-### Windows: apply bat and btop config
+### tmux and psmux
+
+- Config: `common/.config/tmux/tmux.conf`, shared by tmux and psmux.
+- Theme: Catppuccin Macchiato with a peach accent. The session pill turns
+  red while the prefix key is pressed.
+- Icons and rounded edges need a Nerd Font (Hack Nerd Font is installed).
+- Reload a running session with `prefix` then `:source-file <path to tmux.conf>`.
+
+### Windows: apply bat, psmux and btop config
 
 ```powershell
 .\windows\scripts\link-config.ps1
 ```
 
 - Points bat at the repo config (restart your terminal afterwards).
+- Sets `PSMUX_CONFIG_FILE` to the shared tmux config for new terminals and
+  psmux sessions, overriding any previous value.
 - Copies the btop themes into Scoop's btop folder. A different existing
   theme with the same name is kept as a `.bak` file.
 
