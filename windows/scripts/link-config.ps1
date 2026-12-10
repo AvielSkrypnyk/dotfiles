@@ -2,7 +2,7 @@
 # Repository:
 # https://github.com/AvielSkrypnyk/dotfiles
 
-# Points bat at the repo config and copies the Catppuccin themes into btop.
+# Points bat and psmux at the repo configs and copies Catppuccin themes into btop.
 # Run it again after changing a theme.
 
 $ErrorActionPreference = "Stop"
@@ -26,6 +26,16 @@ function Set-BatConfig {
     if ($LASTEXITCODE -ne 0) {
         throw "Could not build bat's theme cache."
     }
+}
+
+function Set-PsmuxConfig {
+    $PsmuxConfig = Join-Path $Dotfiles "common\.config\tmux\tmux.conf"
+    if (-not (Test-Path $PsmuxConfig -PathType Leaf)) {
+        throw "psmux config not found: $PsmuxConfig"
+    }
+
+    [Environment]::SetEnvironmentVariable("PSMUX_CONFIG_FILE", $PsmuxConfig, "Process")
+    [Environment]::SetEnvironmentVariable("PSMUX_CONFIG_FILE", $PsmuxConfig, "User")
 }
 
 # Keeps a different existing file as a .bak backup. An identical file is
@@ -75,4 +85,5 @@ if (-not $env:DOTS_INSTALLING) {
 }
 
 Set-BatConfig
+Set-PsmuxConfig
 Copy-BtopThemes

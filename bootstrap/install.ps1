@@ -42,7 +42,8 @@ $WingetPackages = @(
     "LGUG2Z.komorebi",
     "LGUG2Z.whkd",
     "Microsoft.WindowsTerminal",
-    "Microsoft.PowerShell"
+    "Microsoft.PowerShell",
+    "marlocarlo.psmux"
 )
 
 # Use Scoop for btop and for tools not available in Winget.
@@ -303,12 +304,12 @@ if (Test-Path $WindowsConfig) {
 }
 
 # ------------------------------------
-# Bat config and btop theme links
+# Bat and psmux config and btop theme links
 # ------------------------------------
 
 & (Join-Path $Dotfiles "windows\scripts\link-config.ps1")
 if (!$?) {
-    throw "Failed to configure bat and btop."
+    throw "Failed to configure bat, psmux, and btop."
 }
 
 # ------------------------------------

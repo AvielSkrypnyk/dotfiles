@@ -48,6 +48,7 @@ brew tap homebrew/cask-fonts
 brew install \
   git \
   stow \
+  tmux \
   zsh \
   starship \
   bat \

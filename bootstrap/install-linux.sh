@@ -36,6 +36,7 @@ if command -v apt >/dev/null 2>&1; then
     curl \
     wget \
     stow \
+    tmux \
     zsh \
     bat \
     btop \
@@ -54,6 +55,7 @@ elif command -v dnf >/dev/null 2>&1; then
     curl \
     wget \
     stow \
+    tmux \
     zsh \
     bat \
     btop \
@@ -72,6 +74,7 @@ elif command -v pacman >/dev/null 2>&1; then
     curl \
     wget \
     stow \
+    tmux \
     zsh \
     bat \
     btop \
