@@ -23,9 +23,15 @@
   "FullyCodeApps": {
     "VS Code": "%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe",
     "GitKraken": "%LOCALAPPDATA%\\gitkraken\\gitkraken.exe",
-    "WebStorm": "%LOCALAPPDATA%\\Programs\\WebStorm*\\bin\\webstorm64.exe",
+    "WebStorm": [
+      "%ProgramFiles%\\JetBrains\\WebStorm*\\bin\\webstorm64.exe",
+      "%LOCALAPPDATA%\\Programs\\WebStorm*\\bin\\webstorm64.exe"
+    ],
     "Azure VPN": "%LOCALAPPDATA%\\Microsoft\\WindowsApps\\AzureVpn.exe",
     "Postman": "%LOCALAPPDATA%\\Postman\\Postman.exe",
-    "Rider": "%LOCALAPPDATA%\\Programs\\JetBrains Rider*\\bin\\rider64.exe"
+    "Rider": [
+      "%ProgramFiles%\\JetBrains\\JetBrains Rider*\\bin\\rider64.exe",
+      "%LOCALAPPDATA%\\Programs\\JetBrains Rider*\\bin\\rider64.exe"
+    ]
   }
 }

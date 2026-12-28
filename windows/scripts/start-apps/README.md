@@ -52,5 +52,17 @@ try fallbacks in order:
 ```
 
 - `%LOCALAPPDATA%` and similar variables are expanded.
-- `*` matches version folders, e.g. `WebStorm*`. If several match, the last
-  (newest) is used.
+- `*` matches version folders, e.g. `WebStorm*`. If several match, the script
+  uses the last result returned, which is not necessarily the newest version.
+
+## JetBrains app locations
+
+WebStorm and Rider may be installed in different locations. The script checks
+these folders in order and starts the first match:
+
+1. `%ProgramFiles%\JetBrains`
+2. `%LOCALAPPDATA%\Programs`
+
+If neither matches, add the app's path to `apps.json`. For Toolbox
+installations, find the path in the app's settings. See the
+[WebStorm installation guide](https://www.jetbrains.com/help/webstorm/installation-guide.html).

@@ -40,7 +40,7 @@ function Start-Programs {
             # Turns %LOCALAPPDATA% into your real folder, e.g. C:\Users\you\AppData\Local
             $option = [Environment]::ExpandEnvironmentVariables($option)
             # * matches any text, e.g. WebStorm* finds "WebStorm 2025.3.2"
-            # When more versions match, the last one is the newest
+            # When more paths match, use the last one returned
             $found = Get-Item $option -ErrorAction SilentlyContinue | Select-Object -Last 1
             if ($found) {
                 $path = $found.FullName
